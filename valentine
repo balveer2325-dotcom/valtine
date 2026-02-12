@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <!-- Menggunakan Tailwind CSS untuk styling cepat dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #ffe4e6; /* Pink muda */
+            overflow: hidden; /* Mencegah scrollbar saat tombol kabur */
+        }
+
+        .title-font {
+            font-family: 'Pacifico', cursive;
+        }
+
+        /* Animasi halus untuk transisi ukuran tombol */
+        button {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .container-custom {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Kelas untuk tombol No saat mulai kabur */
+        .running-button {
+            position: absolute;
+            transition: top 0.1s, left 0.1s; /* Gerakan cepat */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-custom" id="mainContainer">
+        
+        <!-- Bagian Gambar -->
+        <div id="imageContainer" class="mb-6">
+            <!-- Gambar Beruang Lucu Awal -->
+            <img id="mainImage" 
+                 src="https://media.tenor.com/K2s4rNf-5nUAAAAi/milk-and-mocha-cute.gif" 
+                 alt="Cute Bear" 
+                 class="w-48 h-48 object-contain rounded-lg drop-shadow-lg mx-auto">
+        </div>
+
+        <!-- Bagian Pertanyaan -->
+        <h1 id="questionText" class="title-font text-4xl md:text-5xl text-red-500 mb-8 px-4">
+            Will you be my Valentine?
+        </h1>
+
+        <!-- Bagian Tombol -->
+        <div class="flex flex-wrap justify-center items-center gap-4 relative w-full h-24" id="buttonGroup">
+            
+            <button id="yesBtn" onclick="handleYes()" 
+                class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-full text-xl shadow-lg transform hover:scale-110 z-10">
+                Yes
+            </button>
+
+            <button id="noBtn" onclick="handleNo()" 
+                class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-full text-xl shadow-lg z-20">
+                No
+            </button>
+
+        </div>
+    </div>
+
+    <script>
+        let noClickCount = 0;
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const questionText = document.getElementById('questionText');
+        const mainImage = document.getElementById('mainImage');
+        const buttonGroup = document.getElementById('buttonGroup');
+
+        // Teks yang muncul di tombol No setiap kali diklik (sebelum dia kabur)
+        const noTexts = [
+            "No",           // Awal
+            "Are you sure?", 
+            "Really sure?", 
+            "Think again!", 
+            "Just click Yes!" // Saat mulai kabur
+        ];
+
+        function handleNo() {
+            noClickCount++;
+
+            // Logika untuk 3 klik pertama
+            if (noClickCount < 4) {
+                // 1. Ubah teks tombol No
+                noBtn.innerText = noTexts[noClickCount];
+
+                // 2. Perbesar tombol Yes secara bertahap
+                // Kita ambil font-size saat ini dan kalikan
+                let currentSize = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+                let currentPadding = parseFloat(window.getComputedStyle(yesBtn).paddingTop);
+                
+                yesBtn.style.fontSize = `${currentSize * 1.5}px`;
+                yesBtn.style.padding = `${currentPadding * 1.3}px ${currentPadding * 2.5}px`;
+
+                // 3. Perkecil tombol No (opsional, tapi diminta di prompt "muncul tapi lebih kecil")
+                let currentNoSize = parseFloat(window.getComputedStyle(noBtn).fontSize);
+                noBtn.style.fontSize = `${Math.max(10, currentNoSize * 0.85)}px`; // Jangan sampai hilang total (min 10px)
+
+                // Update gambar menjadi sedih jika user klik No
+                mainImage.src = "https://media.tenor.com/V6jXp-f-sDkAAAAi/milk-and-mocha-cry.gif"; 
+            }
+
+            // Logika untuk klik ke-4 (Mulai Kabur)
+            if (noClickCount === 4) {
+                enableRunAwayMode();
+            }
+        }
+
+        function enableRunAwayMode() {
+            // Ubah style tombol menjadi absolute agar bisa dipindah-pindah
+            noBtn.classList.add('running-button');
+            noBtn.innerText = "Can't catch me!";
+            
+            // Tambahkan event listener mouseover (desktop) dan touchstart (mobile)
+            // Jadi sebelum diklik, dia sudah kabur
+            noBtn.addEventListener('mouseover', moveButtonRandomly);
+            noBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault(); // Mencegah klik di mobile
+                moveButtonRandomly();
+            });
+            
+            // Panggil sekali agar dia langsung pindah dari posisi kursor saat ini
+            moveButtonRandomly();
+        }
+
+        function moveButtonRandomly() {
+            // Mendapatkan dimensi layar
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+
+            // Ukuran tombol
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+
+            // Menghitung posisi acak (dikurangi padding agar tidak keluar layar)
+            // Menggunakan Math.random()
+            const randomX = Math.random() * (screenWidth - btnWidth - 50); 
+            const randomY = Math.random() * (screenHeight - btnHeight - 50);
+
+            // Terapkan posisi baru
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+            
+            // Pastikan posisi absolute diterapkan jika belum (safety)
+            noBtn.style.position = 'absolute';
+        }
+
+        function handleYes() {
+            // 1. Sembunyikan tombol
+            buttonGroup.style.display = 'none';
+
+            // 2. Ganti Gambar menjadi bahagia
+            mainImage.src = "https://media.tenor.com/gUiu1zyxfzYAAAAi/bear-kiss-bear-kisses.gif";
+            mainImage.className = "w-64 h-64 object-contain rounded-lg drop-shadow-lg mx-auto animate-bounce";
+
+            // 3. Ganti Teks
+            questionText.innerText = "thankyou for being my valentine, i know you will say yes hehe";
+            questionText.className = "title-font text-3xl md:text-5xl text-pink-600 px-4 mt-6 leading-relaxed";
+
+            // Efek konfeti sederhana (opsional, background color change)
+            document.body.style.backgroundColor = "#ffcdd2";
+        }
+    </script>
+</body>
+</html>
